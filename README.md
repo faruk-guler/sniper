@@ -1,13 +1,6 @@
 # Sniper v9.0
 
-eBPF/BCC tabanlı, **yalnızca izleyen (monitor-only)** derin ağ bağlantı kaydedici.
-Hiçbir trafiği engellemez, değiştirmez; yalnızca kaydeder ve alarm üretir.
-
 <img src="intro/sniper-intro.PNG" alt="Sniper intro" width="800">
-
-github.com/faruk-guler · www.farukguler.com
-
-## İçindekiler
 
 - [Neler yapar](#neler-yapar)
 - [Gereksinimler](#gereksinimler)
