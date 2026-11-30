@@ -627,7 +627,9 @@ def rules_action(direction, rec):
 
 # ------------------------------------------------------------------ eBPF Program
 BPF_PROGRAM = r"""
+#ifndef KBUILD_MODNAME
 #define KBUILD_MODNAME "sniper"
+#endif
 #include <uapi/linux/ptrace.h>
 #include <uapi/linux/in.h>
 #include <linux/ptrace.h>
@@ -1187,7 +1189,7 @@ TRACEPOINT_PROBE(sched, sched_process_exec) {
     if (parent)
         bpf_probe_read_kernel(&e->ppid, sizeof(e->ppid), &parent->tgid);
     bpf_get_current_comm(&e->comm, sizeof(e->comm));
-    unsigned int off = args->__data_loc_filename & 0xFFFF;
+    unsigned int off = args->data_loc_filename & 0xFFFF;
     e->fn[0] = 0;
     bpf_probe_read_kernel_str(&e->fn, sizeof(e->fn), (char *)args + off);
 #ifdef WITH_CMD
@@ -2978,15 +2980,15 @@ C_OUT, C_IN, C_DIM, C_RESET, C_RED, C_DNS = (
     else ("", "", "", "", "", ""))
 
 BANNER = r"""
-▄▄▄▄▄▄▄▄   ▄▄▄▄    ▄▄▄▄▄  ▄▄▄▄▄▄▄ ▄▄▄▄▄▄▄▄▄   ▄▄▄▄▄▄▄▄▄▄ ▄▄▄▄▄▄▄▄
-▄▀░▒▒▓▓█▓▒█▄▀▄░▒▒▒▄ ▀▄░▒░▀▌▀▄░▒▒▒▓█▀▐░▒▒▒▓▓▓█░▄▀▄░▒▒▒▓▓▓█▓▌░▒▒▒▓▓▓█░▄
-▌░░░▀▀▀▀▀█▀   ▐░▒▓▒█  ▌░▓█▌  ▐░▒░█   ▐░▒░▀▀▀▐▓░▌ ▐░▒░▀▀▀▒█▐▐░▒░▀▀▀▐▓░▌
-▐   ▀▀▀▀▄     ▐▓░▒▓▒▌ ▐▓░█▌  ▐▓ ▓▌   ▐▓ ▐▌ ▄▀▄▀  ▐▓ ▐▄▄▄   ▐▓ ▐▌ ▄▀▄▀
-▀▄▄▄█▓▓▒▀▄   ▌▒▓█▌█░▄▐▒▓▓█  ▌▒▓▓▌   ▌▒▓▓▀▀▄▀    ▌▒▓▓▒░▌   ▌▒▓▓▀▀░▀▄
-▄▄▄▄ ▀▌▒░░▐▌  ▌░ █ ▐░▒░ ░░▌  ▌░ ▐▌   ▌░ ▐▀▀      ▌░ ▐▀▀    ▌░ ▐▀▀▄▓▒█
-▐  ▀▄▄▀ ░ █▌ ▐▌  ▐▌ ▀▄ ░ ▐▌  ▌   █   ▐  █        ▌  ▀▄▄▄▀█ ▌  █   █░ █
-▐▌      ▄▄▀  █    ▀▄ ▀▄  █ ▄▀  ░▓█▄ ▄█  ▀▄     ▄▀        ▐▄▀  ▀▄ ▄▀   █
-▀▀▀▀▀▀▀      ▀▀▀▀▀    ▀▀   ▀▀▀▀▀▀  ▀▀▀▀▀▀▀    ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  ▀▀▀▀▀▀
+▄▄▄▄▄▄▄▄   ▄▄▄▄    ▄▄▄▄▄  ▄▄▄▄▄▄▄ ▄▄▄▄▄▄▄▄▄   ▄▄▄▄▄▄▄▄▄▄ ▄▄▄▄▄▄▄▄              ▄▄▄▄█▄▄▄▄
+▄▀░▒▒▓▓█▓▒█▄▀▄░▒▒▒▄ ▀▄░▒░▀▌▀▄░▒▒▒▓█▀▐░▒▒▒▓▓▓█░▄▀▄░▒▒▒▓▓▓█▓▌░▒▒▒▓▓▓█░▄        ▄▀▒░░ █ ░░▒▀▄
+▌░░░▀▀▀▀▀█▀   ▐░▒▓▒█  ▌░▓█▌  ▐░▒░█   ▐░▒░▀▀▀▐▓░▌ ▐░▒░▀▀▀▒█▐▐░▒░▀▀▀▐▓░▌      █▒░    █    ░▒█
+▐   ▀▀▀▀▄     ▐▓░▒▓▒▌ ▐▓░█▌  ▐▓ ▓▌   ▐▓ ▐▌ ▄▀▄▀  ▐▓ ▐▄▄▄   ▐▓ ▐▌ ▄▀▄▀      ▐░      █      ░▌
+▀▄▄▄█▓▓▒▀▄   ▌▒▓█▌█░▄▐▒▓▓█  ▌▒▓▓▌   ▌▒▓▓▀▀▄▀    ▌▒▓▓▒░▌   ▌▒▓▓▀▀░▀▄       ██▀▀▀▀▀▀ + ▀▀▀▀▀▀██
+▄▄▄▄ ▀▌▒░░▐▌  ▌░ █ ▐░▒░ ░░▌  ▌░ ▐▌   ▌░ ▐▀▀      ▌░ ▐▀▀    ▌░ ▐▀▀▄▓▒█      ▐░      █      ░▌
+▐  ▀▄▄▀ ░ █▌ ▐▌  ▐▌ ▀▄ ░ ▐▌  ▌   █   ▐  █        ▌  ▀▄▄▄▀█ ▌  █   █░ █      █▒░    █    ░▒█
+▐▌      ▄▄▀  █    ▀▄ ▀▄  █ ▄▀  ░▓█▄ ▄█  ▀▄     ▄▀        ▐▄▀  ▀▄ ▄▀   █      ▀▄▒░░ █ ░░▒▄▀
+▀▀▀▀▀▀▀      ▀▀▀▀▀    ▀▀   ▀▀▀▀▀▀  ▀▀▀▀▀▀▀    ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  ▀▀▀▀▀▀         ▀▀▀▀█▀▀▀▀
 github.com/faruk-guler www.farukguler.com
 """
 
@@ -4225,21 +4227,24 @@ def compile_bpf():
 
     user_off = {"NETNS": ARGS.no_netns, "EXEC": ARGS.no_exec, "TCPHEALTH": ARGS.no_tcpev}
 
-    def extras(all_off):
-        off = [n for n in _EXTRA_FEATS if all_off or user_off[n]]
+    def extras(level):
+        # level 0: yalniz kullanicinin kapattiklari | 1: + EXEC | 2: hepsi
+        off = [n for n in _EXTRA_FEATS
+               if user_off[n] or level >= 2 or (level == 1 and n == "EXEC")]
         return [f"-DNO_{n}" for n in off], {n.lower() for n in _EXTRA_FEATS if n not in off}
 
     udp0, drops0 = not ARGS.no_udp, not ARGS.no_drops
-    tiers = [(udp0, drops0, False)]
-    if extras(True)[0] != extras(False)[0]:
-        tiers.append((udp0, drops0, True))
+    tiers = [(udp0, drops0, 0)]
+    for lvl in (1, 2):
+        if extras(lvl)[0] != extras(lvl - 1)[0]:
+            tiers.append((udp0, drops0, lvl))
     if udp0 or drops0:
-        tiers.append((False, False, True))
+        tiers.append((False, False, 2))
 
     attempts = []
-    for udp, drops, all_off in tiers:
+    for udp, drops, lvl in tiers:
         feat = ([] if udp else ["-DNO_UDP"]) + ([] if drops else ["-DNO_DROPS"])
-        xflags, feats = extras(all_off)
+        xflags, feats = extras(lvl)
         for flags, life, byt in bases:
             attempts.append((flags + feat + xflags + common, life, byt, udp, drops, feats))
 
@@ -4500,6 +4505,9 @@ def main():
         except (OSError, ValueError) as e:
             warn(f"metrics sunucusu baslatilamadi ({ARGS.metrics_addr}): {e}")
     signal.signal(signal.SIGHUP, _on_hup)
+    def _on_term(signum, frame):
+        raise KeyboardInterrupt
+    signal.signal(signal.SIGTERM, _on_term)   # systemctl stop de temiz kapansin
 
     print(f"sniper v{VERSION} basladi (monitor-only, format={ARGS.format}).", flush=True)
     print(f"  giden : {OUT_LOG}", flush=True)
@@ -4559,6 +4567,9 @@ def main():
     except KeyboardInterrupt:
         pass
     finally:
+        # Kapanista probe'lari sokerken (BPF.cleanup, atexit) ikinci Ctrl+C yarida kesmesin
+        signal.signal(signal.SIGINT, signal.SIG_IGN)
+        print("\nkapaniyor (probe'lar birakiliyor, lutfen bekleyin)...", flush=True)
         try:
             drain_packets()
             process_pending(force=True)
