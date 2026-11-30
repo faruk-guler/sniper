@@ -1,4 +1,4 @@
-# Sniper v9.0
+# Sniper v9
 
 <img src="intro/sniper-intro.PNG" alt="Sniper intro" width="800">
 
