@@ -1,5 +1,7 @@
 # Sniper v9
 
+Linux çekirdeğine eBPF ile yerleştirilen gözlem kodları aracılığıyla, bir sistemdeki ağ bağlantılarını, DNS ve TLS trafiğini ve bu trafiği oluşturan süreçleri müdahale etmeden izleyip kaydeden, bilinen kötü göstergelerle (IOC) eşleşmeleri ve olağan dışı davranışları alarm olarak bildiren, yalnızca izleme amaçlı (monitor-only) açık kaynaklı ağ izleme aracı.
+
 <img src="intro/sniper-intro.PNG" alt="Sniper intro" width="800">
 
 - [Neler yapar](#neler-yapar)
