@@ -1,0 +1,17 @@
+# --external-rotate ile Sniper kendi döngüsünü kapatır ve dosyayı (WatchedFileHandler) yeniden açar.
+# Dosya adları --format değerine göre .log / .json / .csv olur.
+/var/log/sniper/*.log /var/log/sniper/*.json /var/log/sniper/*.csv {
+    daily
+    rotate 14
+    maxsize 500M
+    compress
+    delaycompress
+    dateext
+    missingok
+    notifempty
+    sharedscripts
+    postrotate
+        # Dosya yeniden açma zaten otomatik; HUP yalnızca kural/IOC'yi tazeler. Yalnızca ana süreç.
+        systemctl kill --kill-whom=main -s HUP sniper.service >/dev/null 2>&1 || true
+    endscript
+}

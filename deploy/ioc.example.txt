@@ -1,0 +1,8 @@
+# Sniper IOC listesi: satır başına bir kayıt; '#' sonrası yorumdur.
+# Desteklenen: IPv4/IPv6, CIDR ve alan adı (alt alan adlarını da kapsar).
+# Eşleşen kayıtlar kurallardan ve --dedupe'tan muaftır, her zaman alert=true yazılır.
+# Yeniden yükleme: sudo systemctl reload sniper
+203.0.113.7
+198.51.100.0/24
+2001:db8::/32
+evil.example

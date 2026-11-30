@@ -1,0 +1,49 @@
+[Unit]
+Description=Sniper eBPF ağ bağlantı izleyici (monitor-only)
+Documentation=https://github.com/faruk-guler
+After=network-online.target
+Wants=network-online.target
+ConditionPathExists=/opt/sniper/sniper.py
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 /opt/sniper/sniper.py \
+  --quiet --external-rotate --dedupe 60 \
+  --config /etc/sniper/rules.json \
+  --ioc-file /etc/sniper/ioc.txt \
+  --baseline-file /var/lib/sniper/baseline.json \
+  --journald \
+  --metrics-addr 127.0.0.1:9109
+# SIGHUP: kural + IOC yeniden yükler (systemctl reload sniper)
+ExecReload=/bin/kill -HUP $MAINPID
+Restart=on-failure
+RestartSec=5
+# Kural/IOC hatasında sniper 2 koduyla çıkar; hatalı yapılandırmayla sonsuz yeniden başlatma döngüsüne girme
+RestartPreventExitStatus=2
+TimeoutStopSec=15
+
+LogsDirectory=sniper
+LogsDirectoryMode=0750
+StateDirectory=sniper
+StateDirectoryMode=0750
+UMask=0027
+
+# eBPF/BCC için gerekli yetkiler (eski çekirdeklerde CAP_BPF/CAP_PERFMON yoktur; CAP_SYS_ADMIN onları karşılar)
+AmbientCapabilities=CAP_BPF CAP_PERFMON CAP_NET_RAW CAP_SYS_ADMIN CAP_SYS_RESOURCE CAP_DAC_READ_SEARCH CAP_SYS_PTRACE
+CapabilityBoundingSet=CAP_BPF CAP_PERFMON CAP_NET_RAW CAP_SYS_ADMIN CAP_SYS_RESOURCE CAP_DAC_READ_SEARCH CAP_SYS_PTRACE
+LimitMEMLOCK=infinity
+
+# Sertleştirme. BİLEREK eklenmeyenler (eBPF'i bozar):
+#   ProtectKernelTunables  -> /sys salt-okunur olur, kprobe eklenemez
+#   MemoryDenyWriteExecute -> BCC/LLVM JIT çalışmaz
+#   RestrictAddressFamilies -> AF_PACKET (DNS/TLS/ICMP yakalama) engellenebilir
+NoNewPrivileges=yes
+ProtectSystem=full
+ProtectHome=read-only
+ProtectControlGroups=yes
+ProtectKernelModules=yes
+LockPersonality=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target
