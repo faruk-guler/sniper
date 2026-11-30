@@ -1,0 +1,4 @@
+# IP, CIDR veya alan adi (alt alan adlari dahil); satir basina bir
+203.0.113.7
+198.51.100.0/24
+evil.example

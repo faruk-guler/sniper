@@ -1,0 +1,12 @@
+/var/log/sniper/*.log /var/log/sniper/*.json /var/log/sniper/*.csv {
+    daily
+    rotate 14
+    compress
+    delaycompress
+    missingok
+    notifempty
+    sharedscripts
+    postrotate
+        systemctl kill -s HUP sniper.service >/dev/null 2>&1 || true
+    endscript
+}

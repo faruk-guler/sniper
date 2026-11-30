@@ -1,0 +1,10 @@
+{
+  "default": "log",
+  "rules": [
+    {"action": "ignore", "comm": ["chronyd"], "port": [123]},
+    {"action": "alert",  "event": ["listen"], "port": ["1-1023"]},
+    {"action": "alert",  "event": ["rawsock"]},
+    {"action": "alert",  "event": ["tls"], "ja4": ["t13d*"], "host": ["*.example-bad.test"]},
+    {"action": "ignore", "direction": "inbound", "event": ["drop"], "reason": ["no_listener"]}
+  ]
+}
