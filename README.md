@@ -19,7 +19,6 @@ github.com/faruk-guler · www.farukguler.com
 - [Operasyon](#operasyon)
 - [Bilinen sınırlar](#bilinen-sınırlar)
 - [Testler ve doğrulama durumu](#testler-ve-doğrulama-durumu)
-- [v8 → v9](#v8--v9)
 
 ## Neler yapar
 
@@ -211,19 +210,3 @@ SNIPER_TEST=1 python3 -I -m unittest discover -s tests
   `-DNO_NETNS/-DNO_EXEC/-DNO_TCPHEALTH`, ardından UDP/drop'suz kademelere düşer.
 - JA4 spesifikasyondan yazıldı; resmi araçla (ör. FoxIO ja4) bir örnek karşılaştırın.
 - `inet_bind`, `packet_create`, `tcp_retransmit_skb` / `tcp_receive_reset` tracepoint adları çekirdeğe göre değişebilir.
-
-## v8 → v9
-
-**Düzeltmeler:** `_dns_name` `end` regresyonu (DNS ayrıştırma), `do_listen` IPv4 adresi (4 bayt),
-UDP `sport` anahtarı, gelen UDP'de pid/uid `None`, gelen UDP IPv6 (`udpv6_queue_rcv_skb`).
-
-**Yeni kayıt türleri:** `tls`, `icmp`, `tcp_event`, `rawsock`, `exec`, `new_peer`, `beacon`; `listen` artık UDP bind'i de kapsar.
-`close` kaydına TCP sağlığı alanları; tüm kayıtlara `netns`, `ifname`; DNS kayıtlarına `dns_suspect`.
-
-**Analiz:** baseline, beaconing, IOC, GeoIP/ASN, kural eylemi `alert`.
-
-**Operasyon:** syslog, journald, webhook, Prometheus, `SIGHUP` ile yeniden yükleme, `--external-rotate`.
-
-## Hızlı komutlar
-
-Sniper'a ek olarak elde tutulacak tek satırlık araçlar için bkz. [fast.md](fast.md).
